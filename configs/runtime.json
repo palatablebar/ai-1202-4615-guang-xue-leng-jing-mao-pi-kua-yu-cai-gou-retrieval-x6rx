@@ -1,0 +1,68 @@
+{
+  "service": "opticglass",
+  "title": "光学棱镜毛坯跨语采购检索",
+  "actor": "精密光学器件采购工程师",
+  "mode": "lexicon",
+  "http": {
+    "host": "0.0.0.0",
+    "port": 18254,
+    "endpoint": "/api/v1/blanks"
+  },
+  "storage": {
+    "engine": "sqlite3-wal",
+    "env_var": "OPTICGLASS_DB_PATH",
+    "default_path": "data/opticglass_ledger.sqlite3"
+  },
+  "domain_schema": {
+    "zone_field": "glass_series",
+    "metric_name": "refractive_tol",
+    "metric_unit": "ppm",
+    "alt_unit": "ppb",
+    "alt_scale": 0.001,
+    "result_field": "blank_offers"
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "package": "multilingual_terms",
+      "title": "中英德牌号跨语对齐",
+      "entry": "lexicon"
+    },
+    {
+      "id": "M2",
+      "package": "glass_catalog",
+      "title": "毛坯目录增量与回滚",
+      "entry": "stage/publish/restore"
+    },
+    {
+      "id": "M3",
+      "package": "export_spec_gate",
+      "title": "环保与出口禁运核验",
+      "entry": "restrictions"
+    },
+    {
+      "id": "M4",
+      "package": "crosslang_recall",
+      "title": "跨语词表与参数召回",
+      "entry": "blanks"
+    },
+    {
+      "id": "M5",
+      "package": "melt_batch_metrics",
+      "title": "熔炼双时点质检读数",
+      "entry": "telemetry"
+    },
+    {
+      "id": "M6",
+      "package": "prism_ranker",
+      "title": "毛坯采购候选排序",
+      "entry": "blanks"
+    },
+    {
+      "id": "M7",
+      "package": "sourcing_receipt",
+      "title": "询盘回执与词表锁版",
+      "entry": "receipt/feedback"
+    }
+  ]
+}

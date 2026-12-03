@@ -1,0 +1,187 @@
+{
+  "service": "opticglass",
+  "domain_label": "精密光学棱镜毛坯跨语采购",
+  "seeded_at": "2026-12-01T00:00:00Z",
+  "lexicon": [
+    {
+      "rule_id": "O-01",
+      "source": "Kronglas",
+      "canonical": "H-K9L 硼硅冕牌光学玻璃",
+      "priority": 26,
+      "equiv_group": "glass-bk7",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "O-02",
+      "source": "N-BK7",
+      "canonical": "H-K9L 硼硅冕牌光学玻璃",
+      "priority": 25,
+      "equiv_group": "glass-bk7",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "O-03",
+      "source": "Kronglas",
+      "canonical": "普通钠钙建筑玻璃",
+      "priority": 4,
+      "equiv_group": "glass-soda",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "O-04",
+      "source": "Quarzglas",
+      "canonical": "JGS1 远紫外熔融石英毛坯",
+      "priority": 22,
+      "equiv_group": "glass-silica",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "OPT-1501",
+      "title": "H-K9L 硼硅冕牌光学玻璃 等腰直角棱镜毛坯 A级",
+      "zone": "冕牌系",
+      "code": "HK9L-PRISM-A",
+      "tags": [
+        "H-K9L",
+        "硼硅冕牌光学玻璃",
+        "棱镜",
+        "退火A级",
+        "无铅"
+      ],
+      "base_metric": 3.5,
+      "base_score": 0.93,
+      "exposure_pos": 1,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "OPT-1502",
+      "title": "H-K9L 硼硅冕牌光学玻璃 五角棱镜精退火毛坯",
+      "zone": "冕牌系",
+      "code": "HK9L-PENTA-B",
+      "tags": [
+        "H-K9L",
+        "硼硅冕牌光学玻璃",
+        "五角棱镜",
+        "无铅"
+      ],
+      "base_metric": 4.2,
+      "base_score": 0.89,
+      "exposure_pos": 2,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "OPT-1503",
+      "title": "JGS1 远紫外熔融石英毛坯 屋脊棱镜坯料",
+      "zone": "石英系",
+      "code": "JGS1-ROOF-A",
+      "tags": [
+        "JGS1",
+        "远紫外熔融石英毛坯",
+        "石英",
+        "棱镜"
+      ],
+      "base_metric": 2.1,
+      "base_score": 0.87,
+      "exposure_pos": 3,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "OPT-1504",
+      "title": "H-K9L 硼硅冕牌光学玻璃 含铅出口受限旧批",
+      "zone": "冕牌系",
+      "code": "HK9L-PB-BAN",
+      "tags": [
+        "H-K9L",
+        "硼硅冕牌光学玻璃",
+        "棱镜"
+      ],
+      "base_metric": 5.0,
+      "base_score": 0.96,
+      "exposure_pos": 1,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "OPT-1505",
+      "title": "H-ZF6 重火石光学玻璃 消色差双胶合毛坯",
+      "zone": "火石系",
+      "code": "HZF6-DBL-C",
+      "tags": [
+        "重火石",
+        "消色差",
+        "无铅",
+        "棱镜"
+      ],
+      "base_metric": 6.0,
+      "base_score": 0.82,
+      "exposure_pos": 4,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "restrictions": [
+    {
+      "item_id": "OPT-1504",
+      "reason": "ROHS_LEAD_EXPORT_BAN",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2027-01-01T00:00:00Z",
+      "suspended": true
+    }
+  ],
+  "telemetry": [
+    {
+      "item_id": "OPT-1501",
+      "value": 3.2,
+      "unit": "ppm",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-01T06:00:00Z",
+      "ingested_at": "2026-12-01T06:03:00Z"
+    },
+    {
+      "item_id": "OPT-1502",
+      "value": 3900.0,
+      "unit": "ppb",
+      "schema_ver": "v1",
+      "sampled_at": "2026-12-01T07:00:00Z",
+      "ingested_at": "2026-12-01T07:05:00Z"
+    },
+    {
+      "item_id": "OPT-1501",
+      "value": 45.0,
+      "unit": "ppm",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-02T19:00:00Z",
+      "ingested_at": "2026-12-02T19:02:00Z"
+    }
+  ],
+  "queries": {
+    "normal": {
+      "text": "N-BK7 棱镜 无铅",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "冕牌系"
+    },
+    "dirty": {
+      "text": "Ｋｒｏｎｇｌａｓ́ 棱镜",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    },
+    "zero": {
+      "text": "碳化硅陶瓷刹车盘毛坯",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    }
+  }
+}
