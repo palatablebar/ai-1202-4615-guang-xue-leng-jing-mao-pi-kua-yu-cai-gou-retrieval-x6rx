@@ -142,15 +142,28 @@ class OpticBlankRequestHandler(BaseHTTPRequestHandler):
                 limit = max(1, min(20, int(qs.get("limit", ["5"])[0])))
             except ValueError:
                 limit = 5
-            result = self._pipe.execute_opt_query(
-                query_text=q_text,
-                at=at,
-                zone=zone,
-                limit=limit,
-                user_id=user_id,
-                subject_id=subject_id,
-                layer=layer,
-            )
+            tol_raw = qs.get("tol_limit", qs.get("tolerance_limit", [""]))[0]
+            tol_unit = qs.get("tol_unit", ["ppm"])[0] or "ppm"
+            try:
+                tol_limit = float(tol_raw) if tol_raw.strip() else None
+            except ValueError:
+                self._send_opt_json(HTTPStatus.BAD_REQUEST, {"error": "OPT_INVALID_TOLERANCE_LIMIT"})
+                return
+            try:
+                result = self._pipe.execute_opt_query(
+                    query_text=q_text,
+                    at=at,
+                    zone=zone,
+                    limit=limit,
+                    user_id=user_id,
+                    subject_id=subject_id,
+                    layer=layer,
+                    tol_limit=tol_limit,
+                    tol_unit=tol_unit,
+                )
+            except ValueError as exc:
+                self._send_opt_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
             self._send_opt_json(HTTPStatus.OK, result)
             return
 
@@ -183,6 +196,7 @@ class OpticBlankRequestHandler(BaseHTTPRequestHandler):
             if route == "/api/v1/blanks":
                 hist_raw = body.get("history")
                 hist_list: Optional[List[str]] = [str(x) for x in hist_raw] if isinstance(hist_raw, list) else None
+                tol_raw = body.get("tol_limit", body.get("tolerance_limit"))
                 res = self._pipe.execute_opt_query(
                     query_text=str(body.get("query", body.get("text", ""))),
                     at=at,
@@ -192,6 +206,8 @@ class OpticBlankRequestHandler(BaseHTTPRequestHandler):
                     subject_id=str(body.get("subject_id", "")),
                     layer=str(body.get("layer", "")),
                     history=hist_list,
+                    tol_limit=float(tol_raw) if tol_raw is not None and str(tol_raw).strip() else None,
+                    tol_unit=str(body.get("tol_unit", "ppm")),
                 )
                 self._send_opt_json(HTTPStatus.OK, res)
                 return

@@ -28,7 +28,7 @@
 - `GET /healthz` → `200 OK`：返回 WAL 模式、各表计数、四维世代与熔断状态。
 - `GET /routes` → `200 OK`：返回全部已注册路由清单。
 - `GET /api/v1/editions` → `200 OK`：返回当前四维世代号与有效 Schema。
-- `GET|POST /api/v1/blanks` → `200 OK`：执行主查询，返回 `blank_offers`、词典解析、可见性决策、召回轨迹、遥测摘要及绑定世代的 `receipt`。
+- `GET|POST /api/v1/blanks` → `200 OK`：执行主查询，返回 `blank_offers`、词典解析、可见性决策、召回轨迹、遥测摘要及绑定世代的 `receipt`。每个 `blank_offers` 条目携带 `tolerance_basis`（折射率公差依据：`telemetry_live` 实测 / `catalog_fallback` 目录标称、所用 ppm 值、目录标称值、读数采样与到达时点、原始读数单位、待复测标志）。支持可选询盘公差上限：GET 用 `tol_limit`/`tol_unit`（或 `tolerance_limit`）查询参数，POST 用同名 JSON 字段，单位支持 `ppm`/`ppb`（自动换算）；也可直接在查询文本写 `公差<=4ppm`、`5000ppb 以内`。实测确认值超上限的批次进入 `tolerance_rejected` 且不列入 `blank_offers`；晚于查询时刻到达的退火读数只触发 `pending_recheck_blank_ids` 待复测标记，不伪装为已确认证据。禁运/停权批读数列入 `telemetry.quarantined_blank_ids`，不参与在售候选标准化统计。
 - `POST /api/v1/lexicon` → `200 OK` / `400 Bad Request`：写入或更新词典规则并递增 `lexicon` 世代。
 - `POST /api/v1/catalog/stage` → `200 OK`：校验待发布批次，合法行写入暂存表，非法行原样返回至 `rejected`。
 - `POST /api/v1/catalog/publish` → `200 OK` / `409 Conflict`：校验 `expected_generation` 乐观锁后签发新世代。
@@ -41,6 +41,6 @@
 
 - `python3 -m opticglass init-db [--force]`：建表并幂等装载 `sample_data/baseline_seed.json`。
 - `python3 -m opticglass status`：打印当前数据库状态与四维世代。
-- `python3 -m opticglass search-blanks --query "..." [--at ...] [--zone ...]`：执行单次查询并输出结构化 JSON。
+- `python3 -m opticglass search-blanks --query "..." [--at ...] [--zone ...] [--tol-limit ...] [--tol-unit ppm|ppb]`：执行单次查询并输出结构化 JSON，`--tol-limit` 设定询盘折射率公差上限（ppb 自动换算为 ppm）。
 - `python3 -m opticglass demo-dirty`：一键演示脏查询退化、零结果轨迹与坏行隔离。
 - `python3 -m opticglass stage / publish / restore / verify-receipt / feedback`：直接从终端验证目录发布、回滚与回执防漂移。

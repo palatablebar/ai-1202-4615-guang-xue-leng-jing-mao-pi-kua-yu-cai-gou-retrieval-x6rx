@@ -1,5 +1,5 @@
 import sqlite3
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Optional, Sequence
 
 from opticglass.glass_catalog.contracts import OpticBlankCatalogItem
 from opticglass.melt_batch_metrics.contracts import OpticBlankSignalBundle, OpticBlankTelemetryPoint
@@ -85,13 +85,24 @@ class OpticBlankTelemetryService:
             "telemetry_generation": self.current_opt_tel_gen(),
         }
 
-    def resolve_opt_bundle(self, glass_blanks: Sequence[OpticBlankCatalogItem], opt_at: str) -> OpticBlankSignalBundle:
+    def resolve_opt_bundle(
+        self,
+        glass_blanks: Sequence[OpticBlankCatalogItem],
+        opt_at: str,
+        opt_visible_ids: Optional[Sequence[str]] = None,
+    ) -> OpticBlankSignalBundle:
         opt_readings = self.list_opt_points()
-        opt_res = opt_resolve_point_in_time_signals(glass_blanks, opt_readings, opt_at)
+        opt_res, opt_quarantined = opt_resolve_point_in_time_signals(
+            glass_blanks,
+            opt_readings,
+            opt_at,
+            opt_visible_ids=opt_visible_ids,
+        )
         opt_grd = opt_compute_srm_guardrail(opt_readings, opt_at)
         return OpticBlankSignalBundle(
             opt_tel_gen=self.current_opt_tel_gen(),
             opt_active_schema=self.active_opt_schema(),
             opt_signals=opt_res,
             opt_guardrail=opt_grd,
+            opt_quarantined_ids=opt_quarantined,
         )

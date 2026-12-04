@@ -65,6 +65,8 @@ def build_opt_parser() -> argparse.ArgumentParser:
     p_query.add_argument("--subject-id", default="", help="实验分流主体标识")
     p_query.add_argument("--layer", default="", help="互斥实验层名")
     p_query.add_argument("--history", action="append", default=[], help="多轮会话历史上下文（可多次传入）")
+    p_query.add_argument("--tol-limit", type=float, default=None, help="询盘折射率公差上限（缺省时仅按目录/实测排序不硬剔除）")
+    p_query.add_argument("--tol-unit", default="ppm", choices=("ppm", "ppb"), help="公差上限单位（默认 ppm，ppb 自动换算）")
     p_query.add_argument("--export-receipt", default=None, help="原子导出回执 JSON 文件路径")
 
     p_dirty = sub.add_parser("demo-dirty", help="演练脏查询退化、零结果轨迹与坏行隔离暂存")
@@ -153,6 +155,8 @@ def run_opt_cli(argv: Optional[Sequence[str]] = None) -> int:
                 layer=ns.layer,
                 history=ns.history or None,
                 export_receipt_path=export_path,
+                tol_limit=ns.tol_limit,
+                tol_unit=ns.tol_unit,
             )
             _print_opt_json(out)
             return 0

@@ -58,6 +58,8 @@ class BlankSourcePipeline:
         layer: str = "",
         history: Optional[Sequence[str]] = None,
         export_receipt_path: Optional[Path] = None,
+        tol_limit: Optional[float] = None,
+        tol_unit: str = "ppm",
     ) -> Dict[str, Any]:
         """执行从词典解析、禁售过滤、双路召回、双时点遥测到重排与回执签发的完整链路。"""
         with self.opt_lock:
@@ -79,7 +81,12 @@ class BlankSourcePipeline:
                 visibility,
                 zone,
             )
-            bundle = self.opt_telemetry.resolve_opt_bundle(items, at)
+            # 遥测解析仅接收当前可见料号：禁运批读数被隔离，不参与标准化与排位
+            bundle = self.opt_telemetry.resolve_opt_bundle(
+                items,
+                at,
+                opt_visible_ids=visibility.opt_visible_ids,
+            )
             plan = self.opt_ranker.rank_opt_candidates(
                 recall_res,
                 items,
@@ -88,6 +95,9 @@ class BlankSourcePipeline:
                 subject_id,
                 layer,
                 at,
+                opt_tol_limit=tol_limit,
+                opt_tol_unit=tol_unit,
+                opt_query_text=query_text,
             )
             slip = self.opt_audit.issue_opt_receipt(
                 parsed,
@@ -109,6 +119,9 @@ class BlankSourcePipeline:
                 "breaker_tripped": plan_data["breaker_tripped"],
                 "breaker_reason": plan_data["breaker_reason"],
                 "grounded_answer": plan_data["grounded_answer"],
+                "inquiry_tolerance_limit": plan_data["inquiry_tolerance_limit"],
+                "tolerance_rejected": plan_data["tolerance_rejected"],
+                "pending_recheck_blank_ids": plan_data["pending_recheck_blank_ids"],
                 "query_analysis": parsed.serialize_opt_query(),
                 "visibility": visibility.serialize_opt_visibility(),
                 "recall": recall_res.serialize_opt_recall(),

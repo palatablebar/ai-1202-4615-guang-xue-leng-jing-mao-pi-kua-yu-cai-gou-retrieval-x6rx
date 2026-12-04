@@ -7,6 +7,7 @@ from opticglass.crosslang_recall.contracts import OpticBlankRecallResult
 from opticglass.melt_batch_metrics.contracts import OpticBlankSignalBundle
 from opticglass.prism_ranker.contracts import OpticBlankRankingPlan
 from opticglass.prism_ranker.optical_rank import opt_select_entries
+from opticglass.prism_ranker.tolerance_gate import opt_parse_tolerance_limit
 
 
 class OpticBlankRankerService:
@@ -59,10 +60,39 @@ class OpticBlankRankerService:
         opt_subj: str = "",
         opt_layer: str = "",
         opt_at: str = "2026-12-02T10:00:00Z",
+        opt_tol_limit: Optional[float] = None,
+        opt_tol_unit: str = "ppm",
+        opt_query_text: str = "",
     ) -> OpticBlankRankingPlan:
         if not opt_rec.opt_hits:
             opt_ref = "OPT_REFUSED_NO_AUTHORIZED_EVIDENCE" if "lexicon" == "dialog_rag" else ""
             return OpticBlankRankingPlan(opt_outcome_code=opt_rec.opt_status, opt_entries=(), opt_answer=opt_ref)
+        opt_limit_ppm = opt_parse_tolerance_limit(opt_tol_limit, opt_tol_unit, opt_query_text)
         opt_imap = {it.blank_id: it for it in glass_blanks}
-        opt_ents = opt_select_entries(opt_rec.opt_hits, opt_imap, opt_bundle.opt_signals, opt_limit=opt_limit)
-        return OpticBlankRankingPlan(opt_outcome_code=opt_rec.opt_status, opt_entries=tuple(opt_ents))
+        opt_ents, opt_rejected = opt_select_entries(
+            opt_rec.opt_hits,
+            opt_imap,
+            opt_bundle.opt_signals,
+            opt_limit=opt_limit,
+            opt_tol_limit_ppm=opt_limit_ppm,
+        )
+        opt_pending_ids = tuple(
+            sorted(
+                {
+                    bid
+                    for bid, sig in opt_bundle.opt_signals.items()
+                    if sig.opt_pending_reading and bid in {h.blank_id for h in opt_rec.opt_hits}
+                }
+            )
+        )
+        opt_status = opt_rec.opt_status
+        if opt_rejected and opt_status == "OPT_OK":
+            opt_status = "OPT_OK_WITH_TOLERANCE_REJECTIONS"
+        return OpticBlankRankingPlan(
+            opt_outcome_code=opt_status,
+            opt_entries=tuple(opt_ents),
+            opt_tol_limit_ppm=opt_limit_ppm,
+            opt_tol_limit_unit="ppm",
+            opt_tol_rejected=tuple(opt_rejected),
+            opt_pending_recheck_ids=opt_pending_ids,
+        )
